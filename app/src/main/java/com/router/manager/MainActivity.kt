@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -49,7 +50,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Wi-Fi အင်တာနက်မရှိချိန် Mobile Data ဘက်ပြောင်းမသွားစေရန် Binding ပြုလုပ်ခြင်း
     private fun bindWifiNetwork() {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val request = NetworkRequest.Builder()
@@ -70,7 +70,7 @@ fun RouterManagerApp() {
     val scope = rememberCoroutineScope()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedBrand by remember { mutableStateOf("AUTO") } // AUTO, ZTE, HUAWEI
+    var selectedBrand by remember { mutableStateOf("AUTO") }
     var routerIp by remember { mutableStateOf("192.168.0.1") }
     var adminPassword by remember { mutableStateOf("admin") }
     var isLoggedIn by remember { mutableStateOf(false) }
@@ -78,13 +78,11 @@ fun RouterManagerApp() {
     var controller by remember { mutableStateOf<RouterController>(ZteController("192.168.0.1")) }
     var signal by remember { mutableStateOf<RouterSignal?>(null) }
 
-    // Graph History Lists
     val rsrpHistory = remember { mutableStateListOf<Float>() }
     val sinrHistory = remember { mutableStateListOf<Float>() }
     val rsrqHistory = remember { mutableStateListOf<Float>() }
     val rssiHistory = remember { mutableStateListOf<Float>() }
 
-    // Auto-Detect & Real-time Signal Polling Loop
     LaunchedEffect(selectedBrand, routerIp) {
         if (selectedBrand == "AUTO") {
             val huaweiTest = HuaweiController("192.168.8.1")
@@ -247,7 +245,6 @@ fun HomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Main Device Card (NGM Style)
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -292,7 +289,6 @@ fun HomeScreen(
 
                 Spacer(Modifier.height(14.dp))
 
-                // Big RSRP & SINR Boxes
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -332,7 +328,6 @@ fun HomeScreen(
 
         Text("4G LTE Signals (Live Graph)", fontWeight = FontWeight.Bold, fontSize = 16.sp)
 
-        // 2x2 Signal Graph Grid
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SignalGraphCard(
                 modifier = Modifier.weight(1f),
@@ -389,7 +384,7 @@ fun BigMetricBox(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         color = Color(0xFFF9FAFB),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5E7EB))
+        border = BorderStroke(1.dp, Color(0xFFE5E7EB))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -512,4 +507,13 @@ fun RadioScreen(
                         containerColor = if (isLoggedIn) Color(0xFF16A34A) else Color(0xFF2563EB)
                     )
                 ) {
-                 
+                    Text(if (isLoggedIn) "Logged In (Ready)" else "Login to Router")
+                }
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(
